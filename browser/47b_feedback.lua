@@ -31,7 +31,7 @@ local function sm_feedback_header(path)
   elseif head:sub(1, 4) == "FORM" then
     out = head:sub(9, 12) == "AIFC" and "AIFF-C" or "AIFF"
   else
-    out = "starts with '" .. head:sub(1, 4):gsub("[^%w ]", "?") .. "'"
+    out = "starts with bytes " .. head:sub(1, 12):gsub(".", function(c) return string.format("%02X", c:byte()) end)
   end
   return string.format("%s, %d bytes", out, size or 0)
 end
@@ -120,3 +120,6 @@ function sm_open_feedback(opts)
     sm_notify("The feedback window is missing; update Sample Map to get it.", "warn")
   end
 end
+
+-- Load the module at startup so a bug recording left on resumes with Sample Map.
+pcall(sm_feedback_module)
